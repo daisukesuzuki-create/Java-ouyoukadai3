@@ -38,5 +38,18 @@ public class HelloController {
         }
     }
 
+    @GetMapping("/users/{userId}")
+    public Map<String, Object> getUser(@PathVariable int userId) {
+        String sql = "SELECT id, name, email FROM users WHERE id = ?";
+        try {
+            return jdbcTemplate.queryForMap(sql, userId);
+        } catch (Exception e) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "User not found: " + userId
+            );
+        }
+    }
+
 }
 
