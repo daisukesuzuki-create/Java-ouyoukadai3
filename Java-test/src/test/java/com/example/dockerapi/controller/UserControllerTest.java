@@ -1,5 +1,8 @@
 package com.example.dockerapi.controller;
 
+import com.example.dto.CreateUserRequest;
+import com.example.dto.UpdateUserRequest;
+import com.example.dto.UserDto;
 import com.example.dockerapi.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -9,8 +12,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Map;
-
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -18,8 +19,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(HelloController.class)
-class HelloControllerTest {
+@WebMvcTest(UserController.class)
+class UserControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -30,13 +31,11 @@ class HelloControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    
-
     // GET
     @Test
     void getUserTest() throws Exception {
         when(userService.getUser(1))
-                .thenReturn(Map.of("id", 1, "name", "Taro"));
+                .thenReturn(new UserDto(1, "Taro", "taro@test.com"));
 
         mockMvc.perform(get("/users/1"))
                 .andExpect(status().isOk())
@@ -47,15 +46,12 @@ class HelloControllerTest {
     @Test
     void createUserTest() throws Exception {
 
-        Map<String, String> request =
-                Map.of("name", "Taro", "email", "taro@test.com");
+        CreateUserRequest request = new CreateUserRequest();
+        request.setName("Taro");
+        request.setEmail("taro@test.com");
 
         when(userService.createUser(any()))
-                .thenReturn(Map.of(
-                        "id", 1,
-                        "name", "Taro",
-                        "email", "taro@test.com"
-                ));
+                .thenReturn(new UserDto(1, "Taro", "taro@test.com"));
 
         mockMvc.perform(post("/users")
                 .contentType("application/json")
@@ -68,21 +64,18 @@ class HelloControllerTest {
     @Test
     void updateUserTest() throws Exception {
 
-        Map<String, String> request =
-                Map.of("name", "Jiro", "email", "jiro@test.com");
+        UpdateUserRequest request = new UpdateUserRequest();
+        request.setName("Jiro");
+        request.setEmail("jiro@test.com");
 
         when(userService.updateUser(eq(1), any()))
-                .thenReturn(Map.of(
-                        "id", 1,
-                        "name", "Jiro",
-                        "email", "jiro@test.com"
-                ));
+                .thenReturn(new UserDto(1, "Jiro", "jiro@test.com"));
 
         mockMvc.perform(put("/users/1")
-                .contentType("application/json")
-                .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Jiro"));
+        .contentType("application/json")
+        .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Jiro"));
     }
 
     // DELETE
@@ -90,11 +83,10 @@ class HelloControllerTest {
     void deleteUserTest() throws Exception {
 
         when(userService.deleteUser(1))
-                .thenReturn(Map.of("message", "User deleted successfully"));
+                .thenReturn("User deleted successfully");
 
         mockMvc.perform(delete("/users/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message")
-                        .value("User deleted successfully"));
+                .andExpect(content().string("User deleted successfully"));
     }
 }
